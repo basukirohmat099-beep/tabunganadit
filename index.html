@@ -1,0 +1,66 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Studio - 1000+ Tema QR</title>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+:root{--bg:#f4f5fb;--c:#fff;--t:#1b1d2a;--a:#5b5bf0;--b:#e1e3ee}
+@media(prefers-color-scheme:dark){:root{--bg:#12131a;--c:#1c1e29;--t:#eceef7;--b:#2c2f3f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:340px 1fr}
+@media(max-width:800px){.w{grid-template-columns:1fr}}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px}
+h1{font-size:20px;margin:0 0 12px}label{display:block;font-size:12px;opacity:.7;margin:10px 0 4px}
+input,textarea,button{width:100%;font:inherit;padding:9px;border-radius:9px;border:1px solid var(--b);background:var(--bg);color:var(--t)}
+button{background:var(--a);color:#fff;border:0;cursor:pointer;margin-top:8px}button.g{background:var(--bg);color:var(--t);border:1px solid var(--b)}
+#pv{display:flex;justify-content:center;padding:12px;background:#fff;border-radius:12px;margin-top:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.th{border:2px solid var(--b);border-radius:10px;padding:6px;text-align:center;cursor:pointer;background:#fff;color:#222;font-size:11px}
+.th.on{border-color:var(--a)}.th canvas,.th svg{max-width:100%;height:auto}
+</style></head><body><div class="w">
+<div class="card"><h1>🎨 QR Studio</h1>
+<label>Upload QR lama (opsional, otomatis dibaca)</label><input type="file" id="f" accept="image/*">
+<label>Isi QR (URL / teks / kode QRIS)</label><textarea id="txt" rows="3">https://contoh.com</textarea>
+<label>Logo tengah (opsional)</label><input type="file" id="lg" accept="image/*">
+<label>Nama desain (untuk disimpan)</label><input id="nm" placeholder="Toko saya">
+<div id="pv"></div>
+<div class="row"><button onclick="dl('png')">PNG</button><button onclick="dl('svg')">SVG</button></div>
+<button class="g" onclick="sv()">💾 Simpan ke server &amp; buat link</button><p id="msg" style="font-size:13px"></p></div>
+<div class="card"><h1>Pilih Tema (<span id="tot"></span>)</h1>
+<div class="row"><input id="no" type="number" min="1" placeholder="Ke tema nomor..."><button class="g" onclick="rnd()">🎲 Acak</button></div>
+<div id="grid"></div>
+<div class="row"><button class="g" onclick="pg(-1)">◀ Sebelumnya</button><button class="g" onclick="pg(1)">Berikutnya ▶</button></div>
+<p id="pi" style="text-align:center;font-size:13px;opacity:.7"></p></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const hex=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0');return'#'+f(0)+f(8)+f(4)};
+const P=[];for(let i=0;i<30;i++){const h=i*12;P.push([hex(h,70,30),hex((h+50)%360,75,42),hex(h,40,97)])}
+const D=['square','dots','rounded','extra-rounded','classy','classy-rounded'];
+const C=[['square','square'],['dot','dot'],['extra-rounded','dot'],['extra-rounded','square'],['square','dot'],['dot','square']];
+const N=P.length*D.length*C.length;$('tot').textContent=N+' tema';
+let cur=0,page=0,logo,qr;const PS=24;
+function opts(t,data,size){const[a,b,bg]=P[Math.floor(t/36)],d=D[Math.floor(t/6)%6],c=C[t%6];
+ return{width:size,height:size,type:'svg',data:data||' ',margin:8,image:logo,qrOptions:{errorCorrectionLevel:'H'},
+ dotsOptions:{type:d,gradient:{type:'linear',rotation:.8,colorStops:[{offset:0,color:a},{offset:1,color:b}]}},
+ cornersSquareOptions:{type:c[0],color:a},cornersDotOptions:{type:c[1],color:b},backgroundOptions:{color:bg},
+ imageOptions:{margin:4,imageSize:.3,crossOrigin:'anonymous'}}}
+function draw(){const o=opts(cur,$('txt').value,260);if(!qr){qr=new QRCodeStyling(o);qr.append($('pv'))}else qr.update(o)}
+function grid(){const g=$('grid');g.innerHTML='';const s=page*PS;
+ for(let t=s;t<Math.min(N,s+PS);t++){const e=document.createElement('div');e.className='th'+(t===cur?' on':'');
+  new QRCodeStyling(opts(t,$('txt').value,100)).append(e);e.append('#'+(t+1));e.onclick=()=>{cur=t;draw();grid()};g.append(e)}
+ $('pi').textContent='Halaman '+(page+1)+' / '+Math.ceil(N/PS)}
+const pg=d=>{page=(page+d+Math.ceil(N/PS))%Math.ceil(N/PS);grid()};
+const rnd=()=>{cur=Math.floor(Math.random()*N);page=Math.floor(cur/PS);draw();grid()};
+$('no').onchange=e=>{const v=+e.target.value-1;if(v>=0&&v<N){cur=v;page=Math.floor(v/PS);draw();grid()}};
+$('txt').oninput=()=>{draw();grid()};
+$('lg').onchange=e=>{const f=e.target.files[0];if(!f){logo=undefined}else{const r=new FileReader();r.onload=()=>{logo=r.result;draw();grid()};r.readAsDataURL(f);return}draw();grid()};
+$('f').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+ if(r){$('txt').value=r.data;$('msg').textContent='✅ QR terbaca, pilih tema di kanan';draw();grid()}else $('msg').textContent='❌ QR tidak terbaca, coba gambar yang lebih jelas'};im.src=URL.createObjectURL(f)};
+async function dl(ext){const q=new QRCodeStyling(opts(cur,$('txt').value,1000));q.download({name:'qr-tema-'+(cur+1),extension:ext})}
+async function sv(){const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('nm').value,text:$('txt').value,theme:cur})});
+ const j=await r.json();$('msg').textContent=j.id?'Link: '+location.origin+'/?d='+j.id:'Gagal menyimpan'}
+(async()=>{const id=new URLSearchParams(location.search).get('d');
+ if(id){try{const d=await (await fetch('/api/design/'+id)).json();$('txt').value=d.text;$('nm').value=d.name;cur=d.theme;page=Math.floor(cur/PS)}catch{}}
+ draw();grid()})();
+</script></body></html>
